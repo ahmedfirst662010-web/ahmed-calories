@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<link rel="manifest" href="./manifest.json">
+<title>Ahmed Calories</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:16px;background:#0b1120;color:#f1f5f9;
+ font-family:Arial,Tahoma,sans-serif
+}
+.container{max-width:850px;margin:auto}
+header{text-align:center;padding:22px 0}
+header h1{color:#38d9a9;font-size:30px;margin:0}
+header p,.hint{color:#94a3b8}
+.card{
+ background:#151f30;border:1px solid #273449;
+ border-radius:18px;padding:18px;margin-bottom:16px
+}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stat{text-align:center;background:#101a2b;padding:13px;border-radius:13px}
+.stat small{color:#94a3b8}
+.stat h2{font-size:26px;margin:10px 0;color:#38d9a9}
+.net{grid-column:span 2}
+.net h2{font-size:34px}
+label{display:block;margin:13px 0 7px;color:#cbd5e1}
+input,select,button{
+ width:100%;padding:13px;border-radius:11px;
+ border:1px solid #334155;background:#0e1726;
+ color:white;font-size:15px
+}
+button{cursor:pointer;background:#159b79;border:0;font-weight:bold}
+.secondary{background:#26364b}
+.danger{background:#a83248;padding:9px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.tabs button{background:#26364b;font-size:13px;padding:11px 3px}
+.tabs button.active{background:#159b79}
+.food{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:10px;padding:13px 0;border-bottom:1px solid #29364a
+}
+.food:last-child{border:0}
+.food small{display:block;color:#94a3b8;margin-top:5px}
+.food-actions{display:flex;align-items:center;gap:8px}
+.food-actions b{white-space:nowrap;color:#38d9a9}
+.empty{text-align:center;color:#94a3b8;padding:20px}
+.hint{font-size:12px;line-height:1.7}
+#preview{max-width:100%;max-height:180px;border-radius:12px;margin-top:12px;display:none}
+[hidden]{display:none!important}
+footer{text-align:center;color:#64748b;padding:20px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+<h1>🔥 Ahmed Calories</h1>
+<p>تابع طعامك ونشاطك في مكان واحد</p>
+</header>
+
+<!-- الإحصائيات -->
+<div class="card stats">
+ <div class="stat">
+  <small>🍽️ سعرات الطعام</small>
+  <h2 id="total">0</h2>
+ </div>
+ <div class="stat">
+  <small>🏃 سعرات النشاط</small>
+  <h2 id="burnedTotal">0</h2>
+ </div>
+ <div class="stat net">
+  <small>الفرق الحسابي بعد النشاط</small>
+  <h2 id="netTotal">0</h2>
+  <small>الطعام ناقص النشاط المسجل</small>
+ </div>
+ <div class="stat">
+  <small>عدد الأطعمة</small>
+  <h2 id="count">0</h2>
+ </div>
+ <div class="stat">
+  <small>عدد الأنشطة</small>
+  <h2 id="sportCount">0</h2>
+ </div>
+</div>
+
+<!-- التاريخ -->
+<div class="card">
+ <h3>📅 اليوم المحدد</h3>
+ <input type="date" id="date">
+ <div class="tabs" style="margin-top:15px">
+  <button class="active" data-meal="الكل">الكل</button>
+  <button data-meal="الفطار">الفطار</button>
+  <button data-meal="الغداء">الغداء</button>
+  <button data-meal="العشاء">العشاء</button>
+ </div>
+ <button class="secondary" id="snack" style="margin-top:8px">
+ عرض السناكس
+ </button>
+</div>
+
+<!-- إضافة الطعام -->
+<div class="card">
+<h3>🍽️ إضافة طعام</h3>
+
+<label>طريقة الإدخال</label>
+<select id="mode">
+ <option value="manual">إدخال يدوي</option>
+ <option value="search">البحث عن الطعام</option>
+ <option value="photo">تصوير الطعام</option>
+</select>
+
+<div id="manualFields">
+ <label>اسم الطعام</label>
+ <input id="foodName" placeholder="مثلاً: بيض مسلوق">
+ <label>السعرات الحرارية للكمية كلها</label>
+ <input id="calories" type="number" min="0" placeholder="مثلاً: 156">
+</div>
+
+<div id="searchFields" hidden>
+ <label>ابحث عن الطعام</label>
+ <input id="searchFood" placeholder="اكتب اسم الطعام">
+ <div id="searchResults"></div>
+ <label>الكمية بالجرام</label>
+ <input id="grams" type="number" min="1" value="100">
+ <p class="hint">القيم لكل 100 جرام، وهي تقديرية.</p>
+</div>
+
+<div id="photoFields" hidden>
+ <label>صورة الطعام</label>
+ <input type="file" id="photo" accept="image/*">
+ <img id="preview" alt="معاينة الطعام">
+ <p class="hint">معاينة الصورة متاحة. التحليل الآلي يحتاج ربط خدمة ذكاء اصطناعي.</p>
+</div>
+
+<label>نوع الوجبة</label>
+<select id="meal">
+ <option>الفطار</option>
+ <option>الغداء</option>
+ <option>العشاء</option>
+ <option>السناكس</option>
+</select>
+
+<button id="add" style="margin-top:16px">+ إضافة الطعام</button>
+</div>
+
+<!-- الرياضة -->
+<div class="card">
+<h3>🏃 تسجيل نشاط رياضي</h3>
+
+<label>نوع الرياضة</label>
+<select id="sport">
+ <option>المشي</option>
+ <option>الجري</option>
+ <option>الكاراتيه</option>
+ <option>ركوب الدراجة</option>
+ <option>السباحة</option>
+ <option>تمارين أخرى</option>
+</select>
+
+<label>المدة بالدقائق (اختياري)</label>
+<input type="number" id="duration" min="1" placeholder="مثلاً: 30">
+
+<label>السعرات المحروقة المقدّرة</label>
+<input type="number" id="burned" min="1" placeholder="أدخل التقدير">
+
+<button id="addSport" style="margin-top:15px">
++ تسجيل الرياضة
+</button>
+<p class="hint">تقدير الحرق يختلف حسب مدة النشاط وشدته وخصائص الجسم. أدخل تقديراً موثوقاً ولا تعتبره رقماً دقيقاً.</p>
+</div>
+
+<!-- سجل الطعام -->
+<div class="card">
+<h3>📋 سجل الطعام</h3>
+<div id="foodList" class="empty">لا توجد وجبات مسجلة.</div>
+</div>
+
+<!-- سجل الرياضة -->
+<div class="card">
+<h3>🏅 سجل الرياضة</h3>
+<div id="sportList" class="empty">لا توجد أنشطة مسجلة.</div>
+</div>
+
+<!-- ملخص -->
+<div class="card">
+<h3>📊 ملخص الوجبات</h3>
+<p>الفطار: <b id="breakfast">0</b></p>
+<p>الغداء: <b id="lunch">0</b></p>
+<p>العشاء: <b id="dinner">0</b></p>
+<p>السناكس: <b id="snacks">0</b></p>
+</div>
+
+<div class="card">
+<button class="secondary" id="export">📥 تصدير بيانات اليوم CSV</button>
+<button class="danger" id="clear" style="margin-top:10px">
+حذف بيانات اليوم
+</button>
+</div>
+
+<footer>Ahmed Calories © 2026<br>Made by Ahmed Elshabrawy</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+const database=[
+["بيض مسلوق",155],["بيض مقلي",196],
+["تفاح",52],["موز",89],["برتقال",47],
+["فراولة",32],["أرز أبيض مطبوخ",130],
+["مكرونة مطبوخة",157],["صدور دجاج مطبوخة",165],
+["بطاطس مسلوقة",87],["بطاطس مقلية",312],
+["خبز بلدي",270],["جبنة قريش",98],
+["لبن كامل الدسم",61],["زبادي",61],
+["شوفان",389],["تمر",282],["لوز",579],
+["خيار",15],["طماطم",18],["خس",15],
+["عسل",304],["تونة",132],["فول مطبوخ",110],
+["عدس مطبوخ",116],["سمك مشوي",128],
+["لحم بقري مطبوخ",250]
+];
+
+let records=JSON.parse(
+ localStorage.getItem("ahmedCalories")||"[]"
+);
+let sports=JSON.parse(
+ localStorage.getItem("ahmedSports")||"[]"
+);
+
+let selectedFood=null;
+let currentFilter="الكل";
+
+function today(){
+ const d=new Date();
+ return [
+ d.getFullYear(),
+ String(d.getMonth()+1).padStart(2,"0"),
+ String(d.getDate()).padStart(2,"0")
+ ].join("-");
+}
+
+$("date").value=today();
+
+function dayRecords(){
+ return records.filter(x=>x.date===$("date").value);
+}
+
+function daySports(){
+ return sports.filter(x=>x.date===$("date").value);
+}
+
+function save(){
+ localStorage.setItem("ahmedCalories",JSON.stringify(records));
+ localStorage.setItem("ahmedSports",JSON.stringify(sports));
+}
+
+function render(){
+ const items=dayRecords();
+ const activities=daySports();
+
+ const foodTotal=items.reduce((s,x)=>s+x.calories,0);
+ const burned=activities.reduce((s,x)=>s+x.calories,0);
+ const net=foodTotal-burned;
+
+ $("total").textContent=foodTotal.toLocaleString("en");
+ $("burnedTotal").textContent=burned.toLocaleString("en");
+ $("netTotal").textContent=net.toLocaleString("en");
+ $("count").textContent=items.length;
+ $("sportCount").textContent=activities.length;
+
+ const groups={
+ "الفطار":"breakfast",
+ "الغداء":"lunch",
+ "العشاء":"dinner",
+ "السناكس":"snacks"
+ };
+
+ Object.entries(groups).forEach(([name,id])=>{
+  const sum=items.filter(x=>x.meal===name)
+  .reduce((s,x)=>s+x.calories,0);
+  $(id).textContent=sum.toLocaleString("en")+" سعرة";
+ });
+
+ // عرض الطعام
+ const visible=items.filter(x=>
+  currentFilter==="الكل"||x.meal===currentFilter
+ );
+
+ $("foodList").innerHTML="";
+ $("foodList").className=visible.length?"":"empty";
+
+ if(!visible.length){
+  $("foodList").textContent="لا توجد وجبات مسجلة في هذا القسم.";
+ }
+
+ visible.forEach(x=>{
+  const div=document.createElement("div");
+  div.className="food";
+
+  const info=document.createElement("div");
+  const name=document.createElement("b");
+  name.textContent=x.name;
+  const small=document.createElement("small");
+  small.textContent=x.meal;
+  info.append(name,small);
+
+  const actions=document.createElement("div");
+  actions.className="food-actions";
+
+  const cal=document.createElement("b");
+  cal.textContent=x.calories+" سعرة";
+
+  const del=document.createElement("button");
+  del.className="danger";
+  del.style.width="auto";
+  del.textContent="حذف";
+
+  del.onclick=()=>{
+   records=records.filter(r=>r.id!==x.id);
+   save();render();
+  };
+
+  actions.append(cal,del);
+  div.append(info,actions);
+  $("foodList").append(div);
+ });
+
+ // عرض الرياضة
+ $("sportList").innerHTML="";
+ $("sportList").className=activities.length?"":"empty";
+
+ if(!activities.length){
+  $("sportList").textContent="لا توجد أنشطة مسجلة.";
+ }
+
+ activities.forEach(x=>{
+  const div=document.createElement("div");
+  div.className="food";
+
+  const info=document.createElement("div");
+  const name=document.createElement("b");
+  name.textContent=x.name;
+  const small=document.createElement("small");
+  small.textContent=x.duration
+   ?x.duration+" دقيقة":"نشاط مسجل";
+  info.append(name,small);
+
+  const actions=document.createElement("div");
+  actions.className="food-actions";
+
+  const cal=document.createElement("b");
+  cal.textContent=x.calories+" سعرة";
+
+  const del=document.createElement("button");
+  del.className="danger";
+  del.style.width="auto";
+  del.textContent="حذف";
+
+  del.onclick=()=>{
+   sports=sports.filter(s=>s.id!==x.id);
+   save();render();
+  };
+
+  actions.append(cal,del);
+  div.append(info,actions);
+  $("sportList").append(div);
+ });
+}
+
+// تغيير طريقة إدخال الطعام
+$("mode").onchange=()=>{
+ const mode=$("mode").value;
+ $("manualFields").hidden=mode!=="manual";
+ $("searchFields").hidden=mode!=="search";
+ $("photoFields").hidden=mode!=="photo";
+};
+
+// البحث
+$("searchFood").oninput=()=>{
+ const q=$("searchFood").value.trim();
+ const results=database.filter(x=>x[0].includes(q));
+
+ $("searchResults").innerHTML="";
+ selectedFood=null;
+
+ results.slice(0,12).forEach(item=>{
+  const b=document.createElement("button");
+  b.className="secondary";
+  b.style.marginTop="6px";
+  b.textContent=item[0]+" - "+item[1]+" سعرة/100 جرام";
+
+  b.onclick=()=>{
+   selectedFood=item;
+   $("searchFood").value=item[0];
+   $("searchResults").textContent="تم اختيار "+item[0];
+  };
+
+  $("searchResults").append(b);
+ });
+};
+
+// معاينة الصورة
+$("photo").onchange=e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+
+ const reader=new FileReader();
+ reader.onload=()=>{
+  $("preview").src=reader.result;
+  $("preview").style.display="block";
+ };
+ reader.readAsDataURL(file);
+};
+
+// إضافة طعام
+function addFood(name,calories,meal){
+ if(!name.trim()||!Number.isFinite(calories)||calories<=0){
+  alert("أدخل اسم الطعام والسعرات بشكل صحيح.");
+  return;
+ }
+
+ records.push({
+  id:Date.now()+Math.random(),
+  date:$("date").value,
+  name:name.trim(),
+  calories:Math.round(calories),
+  meal
+ });
+
+ save();
+ render();
+
+ $("foodName").value="";
+ $("calories").value="";
+ $("searchFood").value="";
+ $("searchResults").innerHTML="";
+ selectedFood=null;
+}
+
+$("add").onclick=()=>{
+ const mode=$("mode").value;
+ const meal=$("meal").value;
+
+ if(mode==="manual"){
+  addFood(
+   $("foodName").value,
+   Number($("calories").value),
+   meal
+  );
+ }
+
+ if(mode==="search"){
+  if(!selectedFood){
+   alert("اختر الطعام من نتائج البحث.");
+   return;
+  }
+
+  const grams=Number($("grams").value);
+  if(grams<=0){
+   alert("أدخل كمية صحيحة.");
+   return;
+  }
+
+  const cal=selectedFood[1]*grams/100;
+  addFood(
+   selectedFood[0]+" ("+grams+" جرام)",
+   cal,meal
+  );
+ }
+
+ if(mode==="photo"){
+  alert("الصورة جاهزة للمعاينة، لكن التحليل الآلي يحتاج ربط خدمة ذكاء اصطناعي.");
+ }
+};
+
+// إضافة الرياضة
+$("addSport").onclick=()=>{
+ const name=$("sport").value;
+ const calories=Number($("burned").value);
+ const duration=Number($("duration").value)||0;
+
+ if(!Number.isFinite(calories)||calories<=0){
+  alert("أدخل تقديراً صحيحاً للسعرات المحروقة.");
+  return;
+ }
+
+ sports.push({
+  id:Date.now()+Math.random(),
+  date:$("date").value,
+  name,
+  calories:Math.round(calories),
+  duration
+ });
+
+ save();
+ render();
+
+ $("burned").value="";
+ $("duration").value="";
+};
+
+// الفلاتر
+document.querySelectorAll("[data-meal]").forEach(b=>{
+ b.onclick=()=>{
+  currentFilter=b.dataset.meal;
+
+  document.querySelectorAll("[data-meal]")
+  .forEach(x=>x.classList.remove("active"));
+
+  b.classList.add("active");
+  render();
+ };
+});
+
+$("snack").onclick=()=>{
+ currentFilter="السناكس";
+ document.querySelectorAll("[data-meal]")
+ .forEach(x=>x.classList.remove("active"));
+ render();
+};
+
+$("date").onchange=render;
+
+// حذف بيانات اليوم
+$("clear").onclick=()=>{
+ if(confirm("هل تريد حذف جميع بيانات الطعام والرياضة لهذا اليوم؟")){
+  const date=$("date").value;
+
+  records=records.filter(x=>x.date!==date);
+  sports=sports.filter(x=>x.date!==date);
+
+  save();
+  render();
+ }
+};
+
+// تصدير CSV
+$("export").onclick=()=>{
+ const items=dayRecords();
+ const activities=daySports();
+
+ const rows=[
+ ["النوع","الاسم","السعرات","الوجبة أو المدة"],
+ ...items.map(x=>["طعام",x.name,x.calories,x.meal]),
+ ...activities.map(x=>["رياضة",x.name,x.calories,x.duration+" دقيقة"])
+ ];
+
+ const csv="\uFEFF"+rows.map(r=>
+  r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")
+ ).join("\n");
+
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+
+ a.href=url;
+ a.download="Ahmed-Calories-"+$("date").value+".csv";
+ a.click();
+
+ URL.revokeObjectURL(url);
+};
+
+render();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.error("SW Error:", error));
+  });
+}
+</script>
+
+</body>
+</html>
