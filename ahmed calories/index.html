@@ -8,49 +8,253 @@
 <title>Ahmed Calories</title>
 <style>
 *{box-sizing:border-box}
+
+:root{
+ --bg:#080b18;
+ --card:#11172b;
+ --card2:#171e36;
+ --purple:#8957ff;
+ --purple2:#a78bfa;
+ --cyan:#42d9f5;
+ --text:#f5f3ff;
+ --muted:#969bb8;
+ --border:#252d49;
+}
+
 body{
- margin:0;padding:16px;background:#0b1120;color:#f1f5f9;
- font-family:Arial,Tahoma,sans-serif
+ margin:0;
+ padding:18px;
+ background:
+ radial-gradient(ellipse at top right,#25204b 0%,transparent 38%),
+ radial-gradient(ellipse at bottom left,#171d42 0%,transparent 35%),
+ var(--bg);
+ color:var(--text);
+ font-family:Arial,Tahoma,sans-serif;
 }
-.container{max-width:850px;margin:auto}
-header{text-align:center;padding:22px 0}
-header h1{color:#38d9a9;font-size:30px;margin:0}
-header p,.hint{color:#94a3b8}
+
+.container{
+ max-width:850px;
+ margin:auto;
+}
+
+header{
+ text-align:center;
+ padding:35px 0 28px;
+}
+
+header h1{
+ color:#b69aff;
+ font-size:34px;
+ margin:0 0 12px;
+ letter-spacing:.5px;
+ text-shadow:0 0 25px #8957ff55;
+}
+
+header p,.hint{
+ color:var(--muted);
+}
+
+header p{
+ font-size:14px;
+}
+
 .card{
- background:#151f30;border:1px solid #273449;
- border-radius:18px;padding:18px;margin-bottom:16px
+ background:linear-gradient(145deg,#171e36,#101629);
+ border:1px solid var(--border);
+ border-radius:22px;
+ padding:20px;
+ margin-bottom:18px;
+ box-shadow:0 10px 30px #00000025;
 }
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.stat{text-align:center;background:#101a2b;padding:13px;border-radius:13px}
-.stat small{color:#94a3b8}
-.stat h2{font-size:26px;margin:10px 0;color:#38d9a9}
-.net{grid-column:span 2}
-.net h2{font-size:34px}
-label{display:block;margin:13px 0 7px;color:#cbd5e1}
+
+.card h3{
+ margin-top:0;
+ color:#c4b5fd;
+ font-size:19px;
+}
+
+.stats{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:13px;
+}
+
+.stat{
+ text-align:center;
+ background:linear-gradient(145deg,#1c2542,#131a30);
+ padding:18px 10px;
+ border-radius:17px;
+ border:1px solid #303858;
+}
+
+.stat small{
+ color:var(--muted);
+ font-size:12px;
+}
+
+.stat h2{
+ font-size:28px;
+ margin:12px 0 4px;
+ color:var(--cyan);
+ text-shadow:0 0 15px #42d9f555;
+}
+
+.net{
+ grid-column:span 2;
+ background:linear-gradient(120deg,#38236b,#20264e);
+ border-color:#6548a5;
+}
+
+.net h2{
+ font-size:38px;
+ color:#d5c4ff;
+}
+
+label{
+ display:block;
+ margin:15px 0 8px;
+ color:#d7d4ef;
+ font-size:14px;
+}
+
 input,select,button{
- width:100%;padding:13px;border-radius:11px;
- border:1px solid #334155;background:#0e1726;
- color:white;font-size:15px
+ width:100%;
+ padding:14px;
+ border-radius:13px;
+ border:1px solid #343d5e;
+ background:#0c1224;
+ color:white;
+ font-size:15px;
+ outline:none;
+ transition:.2s;
 }
-button{cursor:pointer;background:#159b79;border:0;font-weight:bold}
-.secondary{background:#26364b}
-.danger{background:#a83248;padding:9px}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-.tabs button{background:#26364b;font-size:13px;padding:11px 3px}
-.tabs button.active{background:#159b79}
+
+input:focus,select:focus{
+ border-color:var(--purple);
+ box-shadow:0 0 0 3px #8957ff22;
+}
+
+button{
+ cursor:pointer;
+ background:linear-gradient(110deg,#7544e8,#9865ff);
+ border:0;
+ font-weight:bold;
+ box-shadow:0 5px 15px #7544e833;
+}
+
+button:active{
+ transform:scale(.98);
+}
+
+.secondary{
+ background:#252e4b;
+ box-shadow:none;
+ border:1px solid #3a4569;
+}
+
+.danger{
+ background:#a83255;
+ padding:9px 12px;
+ box-shadow:none;
+}
+
+.tabs{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:8px;
+}
+
+.tabs button{
+ background:#222b46;
+ font-size:13px;
+ padding:12px 4px;
+ box-shadow:none;
+}
+
+.tabs button.active{
+ background:linear-gradient(110deg,#7544e8,#9865ff);
+}
+
 .food{
- display:flex;align-items:center;justify-content:space-between;
- gap:10px;padding:13px 0;border-bottom:1px solid #29364a
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ padding:15px 0;
+ border-bottom:1px solid var(--border);
 }
-.food:last-child{border:0}
-.food small{display:block;color:#94a3b8;margin-top:5px}
-.food-actions{display:flex;align-items:center;gap:8px}
-.food-actions b{white-space:nowrap;color:#38d9a9}
-.empty{text-align:center;color:#94a3b8;padding:20px}
-.hint{font-size:12px;line-height:1.7}
-#preview{max-width:100%;max-height:180px;border-radius:12px;margin-top:12px;display:none}
-[hidden]{display:none!important}
-footer{text-align:center;color:#64748b;padding:20px}
+
+.food:last-child{
+ border:0;
+}
+
+.food small{
+ display:block;
+ color:var(--muted);
+ margin-top:6px;
+}
+
+.food-actions{
+ display:flex;
+ align-items:center;
+ gap:9px;
+}
+
+.food-actions b{
+ white-space:nowrap;
+ color:var(--cyan);
+ font-size:14px;
+}
+
+.empty{
+ text-align:center;
+ color:var(--muted);
+ padding:25px 10px;
+}
+
+.hint{
+ font-size:12px;
+ line-height:1.8;
+}
+
+#preview{
+ max-width:100%;
+ max-height:180px;
+ border-radius:14px;
+ margin-top:12px;
+ display:none;
+}
+
+[hidden]{
+ display:none!important;
+}
+
+footer{
+ text-align:center;
+ color:#747b9d;
+ padding:25px 0 12px;
+ font-size:13px;
+ line-height:2;
+}
+
+#searchResults button{
+ text-align:right;
+ margin-bottom:5px;
+}
+
+@media(max-width:480px){
+ body{padding:12px}
+ header h1{font-size:29px}
+ .card{padding:16px;border-radius:18px}
+ .stat{padding:15px 7px}
+ .stat h2{font-size:24px}
+ .net h2{font-size:34px}
+ .tabs{gap:5px}
+ .tabs button{font-size:12px}
+ .food{gap:6px}
+ .food-actions{gap:5px}
+ .food-actions b{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -61,10 +265,17 @@ footer{text-align:center;color:#64748b;padding:20px}
 <p>تابع طعامك ونشاطك في مكان واحد</p>
 </header>
 
+<div class="card" id="accountCard">
+ <h3>☁️ حفظ بياناتك أونلاين</h3>
+ <p id="authStatus" class="hint">جاري تجهيز الاتصال الآمن...</p>
+ <button id="loginBtn" type="button">تسجيل الدخول باستخدام Google</button>
+ <button id="logoutBtn" class="secondary" type="button" hidden style="margin-top:9px">تسجيل الخروج</button>
+</div>
+
 <!-- الإحصائيات -->
 <div class="card stats">
  <div class="stat">
-  <small>🍽️ سعرات الطعام</small>
+  <small>🍽 سعرات الطعام</small>
   <h2 id="total">0</h2>
  </div>
  <div class="stat">
@@ -103,7 +314,7 @@ footer{text-align:center;color:#64748b;padding:20px}
 
 <!-- إضافة الطعام -->
 <div class="card">
-<h3>🍽️ إضافة طعام</h3>
+<h3>🍽 إضافة طعام</h3>
 
 <label>طريقة الإدخال</label>
 <select id="mode">
@@ -203,7 +414,26 @@ footer{text-align:center;color:#64748b;padding:20px}
 <footer>Ahmed Calories © 2026<br>Made by Ahmed Elshabrawy</footer>
 </div>
 
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD88SDjScl-EQVCLI_JRq-DvKhtB8hX_W8",
+  authDomain: "ahmed-calories.firebaseapp.com",
+  projectId: "ahmed-calories",
+  storageBucket: "ahmed-calories.firebasestorage.app",
+  messagingSenderId: "545988825847",
+  appId: "1:545988825847:web:af6a2ac83db0abd93739f2",
+  measurementId: "G-MBP9C92EE4"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const db = getFirestore(firebaseApp);
+const provider = new GoogleAuthProvider();
+
 const $=id=>document.getElementById(id);
 
 const database=[
@@ -250,9 +480,31 @@ function daySports(){
  return sports.filter(x=>x.date===$("date").value);
 }
 
+let currentUser=null;
+let cloudReady=false;
+let saveQueue=Promise.resolve();
+
+function setCloudStatus(message){
+ $("authStatus").textContent=message;
+}
+
 function save(){
+ // نسخة محلية احتياطية على نفس الجهاز
  localStorage.setItem("ahmedCalories",JSON.stringify(records));
  localStorage.setItem("ahmedSports",JSON.stringify(sports));
+
+ // مزامنة البيانات مع حساب المستخدم بعد اكتمال التحميل الأولي
+ if(currentUser && cloudReady){
+  const userRef=doc(db,"users",currentUser.uid);
+  const payload={records,sports,updatedAt:serverTimestamp()};
+  saveQueue=saveQueue
+   .then(()=>setDoc(userRef,payload))
+   .then(()=>setCloudStatus("✅ بياناتك محفوظة أونلاين على حساب Google."))
+   .catch(error=>{
+    console.error("Firestore save error:",error);
+    setCloudStatus("⚠️ تعذر الحفظ أونلاين. بياناتك ما زالت محفوظة على هذا الجهاز.");
+   });
+ }
 }
 
 function render(){
@@ -561,6 +813,58 @@ $("export").onclick=()=>{
  URL.revokeObjectURL(url);
 };
 
+// تسجيل الدخول والخروج
+$("loginBtn").onclick=async()=>{
+ try{
+  await signInWithPopup(auth,provider);
+ }catch(error){
+  console.error("Google sign-in error:",error);
+  setCloudStatus("تعذر تسجيل الدخول: "+(error.code||error.message));
+ }
+};
+
+$("logoutBtn").onclick=async()=>{
+ try{ await signOut(auth); }
+ catch(error){
+  console.error(error);
+  setCloudStatus("تعذر تسجيل الخروج حالياً.");
+ }
+};
+
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;
+ cloudReady=false;
+ $("loginBtn").hidden=!!user;
+ $("logoutBtn").hidden=!user;
+
+ if(!user){
+  setCloudStatus("لم تسجل الدخول. بياناتك محفوظة محلياً على هذا الجهاز فقط.");
+  return;
+ }
+
+ setCloudStatus("جاري تحميل بياناتك من السحابة...");
+ try{
+  const userRef=doc(db,"users",user.uid);
+  const snapshot=await getDoc(userRef);
+  if(snapshot.exists()){
+   const data=snapshot.data();
+   records=Array.isArray(data.records)?data.records:[];
+   sports=Array.isArray(data.sports)?data.sports:[];
+   localStorage.setItem("ahmedCalories",JSON.stringify(records));
+   localStorage.setItem("ahmedSports",JSON.stringify(sports));
+  }else{
+   // أول تسجيل دخول: انقل البيانات المحلية إلى حساب المستخدم دون استبدال بيانات سحابية موجودة
+   await setDoc(userRef,{records,sports,updatedAt:serverTimestamp()});
+  }
+  cloudReady=true;
+  render();
+  setCloudStatus("✅ تم ربط حسابك وحفظ بياناتك أونلاين.");
+ }catch(error){
+  console.error("Cloud load error:",error);
+  setCloudStatus("⚠️ لم نتمكن من الوصول للسحابة. راجع إعدادات Firebase وقواعد Firestore.");
+ }
+});
+
 render();
 </script>
 
@@ -572,5 +876,6 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+
 </body>
 </html>
