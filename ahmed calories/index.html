@@ -188,6 +188,21 @@ button:active{
  border:0;
 }
 
+.food-info{
+ display:flex;
+ align-items:center;
+ gap:12px;
+}
+
+.food-thumb{
+ width:52px;
+ height:52px;
+ object-fit:cover;
+ border-radius:11px;
+ border:1px solid #343d5e;
+ flex-shrink:0;
+}
+
 .food small{
  display:block;
  color:var(--muted);
@@ -343,7 +358,11 @@ footer{
  <label>صورة الطعام</label>
  <input type="file" id="photo" accept="image/*">
  <img id="preview" alt="معاينة الطعام">
- <p class="hint">معاينة الصورة متاحة. التحليل الآلي يحتاج ربط خدمة ذكاء اصطناعي.</p>
+ <label>اسم الطعام (اختياري)</label>
+ <input id="photoFoodName" placeholder="مثلاً: وجبة غداء">
+ <label>السعرات الحرارية المقدّرة</label>
+ <input id="photoCalories" type="number" min="0" placeholder="مثلاً: 450">
+ <p class="hint" id="uploadStatus">يتم رفع الصورة إلى Firebase Storage عند تسجيل الدخول.</p>
 </div>
 
 <label>نوع الوجبة</label>
@@ -418,6 +437,7 @@ footer{
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyD88SDjScl-EQVCLI_JRq-DvKhtB8hX_W8",
@@ -432,6 +452,7 @@ const firebaseConfig = {
 const firebaseApp = initializeApp(firebaseConfig);
 const auth = getAuth(firebaseApp);
 const db = getFirestore(firebaseApp);
+const storage = getStorage(firebaseApp);
 const provider = new GoogleAuthProvider();
 
 const $=id=>document.getElementById(id);
@@ -459,6 +480,8 @@ let sports=JSON.parse(
 );
 
 let selectedFood=null;
+let selectedPhotoFile=null;
+let selectedPhotoDataUrl="";
 let currentFilter="الكل";
 
 function today(){
@@ -489,11 +512,9 @@ function setCloudStatus(message){
 }
 
 function save(){
- // نسخة محلية احتياطية على نفس الجهاز
  localStorage.setItem("ahmedCalories",JSON.stringify(records));
  localStorage.setItem("ahmedSports",JSON.stringify(sports));
 
- // مزامنة البيانات مع حساب المستخدم بعد اكتمال التحميل الأولي
  if(currentUser && cloudReady){
   const userRef=doc(db,"users",currentUser.uid);
   const payload={records,sports,updatedAt:serverTimestamp()};
@@ -534,7 +555,6 @@ function render(){
   $(id).textContent=sum.toLocaleString("en")+" سعرة";
  });
 
- // عرض الطعام
  const visible=items.filter(x=>
   currentFilter==="الكل"||x.meal===currentFilter
  );
@@ -551,11 +571,24 @@ function render(){
   div.className="food";
 
   const info=document.createElement("div");
+  info.className="food-info";
+
+  const imgSrc=x.photoUrl||x.photoPreview;
+  if(imgSrc){
+   const thumb=document.createElement("img");
+   thumb.src=imgSrc;
+   thumb.alt=x.name;
+   thumb.className="food-thumb";
+   info.append(thumb);
+  }
+
+  const textWrap=document.createElement("div");
   const name=document.createElement("b");
   name.textContent=x.name;
   const small=document.createElement("small");
-  small.textContent=x.meal;
-  info.append(name,small);
+  small.textContent=x.meal+(x.photoUrl?" • سحابي":"");
+  textWrap.append(name,small);
+  info.append(textWrap);
 
   const actions=document.createElement("div");
   actions.className="food-actions";
@@ -578,7 +611,6 @@ function render(){
   $("foodList").append(div);
  });
 
- // عرض الرياضة
  $("sportList").innerHTML="";
  $("sportList").className=activities.length?"":"empty";
 
@@ -620,7 +652,6 @@ function render(){
  });
 }
 
-// تغيير طريقة إدخال الطعام
 $("mode").onchange=()=>{
  const mode=$("mode").value;
  $("manualFields").hidden=mode!=="manual";
@@ -628,7 +659,6 @@ $("mode").onchange=()=>{
  $("photoFields").hidden=mode!=="photo";
 };
 
-// البحث
 $("searchFood").oninput=()=>{
  const q=$("searchFood").value.trim();
  const results=database.filter(x=>x[0].includes(q));
@@ -652,21 +682,34 @@ $("searchFood").oninput=()=>{
  });
 };
 
-// معاينة الصورة
 $("photo").onchange=e=>{
  const file=e.target.files[0];
  if(!file)return;
 
+ if(file.size>5*1024*1024){
+  alert("حجم الصورة يجب أن يكون أقل من 5 ميجابايت.");
+  e.target.value="";
+  return;
+ }
+
+ selectedPhotoFile=file;
  const reader=new FileReader();
  reader.onload=()=>{
-  $("preview").src=reader.result;
+  selectedPhotoDataUrl=String(reader.result||"");
+  $("preview").src=selectedPhotoDataUrl;
   $("preview").style.display="block";
  };
  reader.readAsDataURL(file);
 };
 
-// إضافة طعام
-function addFood(name,calories,meal){
+async function uploadMealPhoto(file){
+ const safeName=(file.name||"meal.jpg").replace(/[^a-zA-Z0-9._-]/g,"_");
+ const storageRef=ref(storage,`users/${currentUser.uid}/meals/${Date.now()}-${safeName}`);
+ await uploadBytes(storageRef,file,{contentType:file.type||"image/jpeg"});
+ return await getDownloadURL(storageRef);
+}
+
+function addFood(name,calories,meal,extra={}){
  if(!name.trim()||!Number.isFinite(calories)||calories<=0){
   alert("أدخل اسم الطعام والسعرات بشكل صحيح.");
   return;
@@ -677,7 +720,8 @@ function addFood(name,calories,meal){
   date:$("date").value,
   name:name.trim(),
   calories:Math.round(calories),
-  meal
+  meal,
+  ...extra
  });
 
  save();
@@ -687,10 +731,17 @@ function addFood(name,calories,meal){
  $("calories").value="";
  $("searchFood").value="";
  $("searchResults").innerHTML="";
+ $("photo").value="";
+ $("photoFoodName").value="";
+ $("photoCalories").value="";
+ $("preview").style.display="none";
+ $("preview").removeAttribute("src");
  selectedFood=null;
+ selectedPhotoFile=null;
+ selectedPhotoDataUrl="";
 }
 
-$("add").onclick=()=>{
+$("add").onclick=async()=>{
  const mode=$("mode").value;
  const meal=$("meal").value;
 
@@ -722,11 +773,38 @@ $("add").onclick=()=>{
  }
 
  if(mode==="photo"){
-  alert("الصورة جاهزة للمعاينة، لكن التحليل الآلي يحتاج ربط خدمة ذكاء اصطناعي.");
+  const cal=Number($("photoCalories").value);
+  const name=($("photoFoodName").value||"وجبة مصورة").trim();
+  if(!selectedPhotoFile){
+   alert("اختر صورة للطعام أولاً.");
+   return;
+  }
+  if(!Number.isFinite(cal)||cal<=0){
+   alert("أدخل السعرات الحرارية المقدّرة للوجبة.");
+   return;
+  }
+
+  let photoUrl="";
+  if(currentUser){
+   try{
+    $("uploadStatus").textContent="جاري رفع الصورة إلى التخزين السحابي...";
+    photoUrl=await uploadMealPhoto(selectedPhotoFile);
+    $("uploadStatus").textContent="✅ تم رفع الصورة بنجاح.";
+   }catch(error){
+    console.error("Storage upload error:",error);
+    $("uploadStatus").textContent="⚠️ تعذر رفع الصورة سحابيًا؛ تم حفظ معاينة محلية فقط.";
+   }
+  }else{
+   $("uploadStatus").textContent="سجل دخولك لحفظ الصور في التخزين السحابي.";
+  }
+
+  addFood(name,cal,meal,{
+   photoUrl,
+   photoPreview:photoUrl?"":selectedPhotoDataUrl
+  });
  }
 };
 
-// إضافة الرياضة
 $("addSport").onclick=()=>{
  const name=$("sport").value;
  const calories=Number($("burned").value);
@@ -752,7 +830,6 @@ $("addSport").onclick=()=>{
  $("duration").value="";
 };
 
-// الفلاتر
 document.querySelectorAll("[data-meal]").forEach(b=>{
  b.onclick=()=>{
   currentFilter=b.dataset.meal;
@@ -774,7 +851,6 @@ $("snack").onclick=()=>{
 
 $("date").onchange=render;
 
-// حذف بيانات اليوم
 $("clear").onclick=()=>{
  if(confirm("هل تريد حذف جميع بيانات الطعام والرياضة لهذا اليوم؟")){
   const date=$("date").value;
@@ -787,7 +863,6 @@ $("clear").onclick=()=>{
  }
 };
 
-// تصدير CSV
 $("export").onclick=()=>{
  const items=dayRecords();
  const activities=daySports();
@@ -813,7 +888,6 @@ $("export").onclick=()=>{
  URL.revokeObjectURL(url);
 };
 
-// تسجيل الدخول والخروج
 $("loginBtn").onclick=async()=>{
  try{
   await signInWithPopup(auth,provider);
@@ -853,7 +927,6 @@ onAuthStateChanged(auth,async user=>{
    localStorage.setItem("ahmedCalories",JSON.stringify(records));
    localStorage.setItem("ahmedSports",JSON.stringify(sports));
   }else{
-   // أول تسجيل دخول: انقل البيانات المحلية إلى حساب المستخدم دون استبدال بيانات سحابية موجودة
    await setDoc(userRef,{records,sports,updatedAt:serverTimestamp()});
   }
   cloudReady=true;
